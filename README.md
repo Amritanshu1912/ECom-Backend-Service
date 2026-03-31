@@ -66,6 +66,9 @@ Expected values:
 - `DB_USER`
 - `DB_PASSWORD`
 - `JWT_SECRET`
+- optional: `TOKEN_EXPIRATION`
+
+The app now validates the required database and auth environment variables on startup and fails fast if any are missing.
 
 4. Create the PostgreSQL database and seed it using `src/migrations/seeder.sql`.
 

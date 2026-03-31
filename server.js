@@ -1,7 +1,7 @@
-require("dotenv").config();
+const config = require("./config");
 const app = require("./src/app");
 
-const port = process.env.APP_PORT || 3000;
+const port = config.app.port;
 
 app.listen(port, () => {
 	console.log(`Server is running on port ${port}`);

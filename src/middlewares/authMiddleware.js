@@ -1,8 +1,8 @@
 /* eslint-disable indent */
-require("dotenv").config();
 const jwt = require("jsonwebtoken");
 const logger = require("../utils/logger");
 const { sendError } = require("../utils/response");
+const config = require("../../config");
 
 /**
  * Middleware to authenticate users based on JWT tokens.
@@ -23,7 +23,7 @@ const authenticate = async (req, res, next) => {
 		}
 
 		const decoded = await new Promise((resolve, reject) => {
-			jwt.verify(token, process.env.JWT_SECRET, (error, payload) => {
+			jwt.verify(token, config.auth.jwtSecret, (error, payload) => {
 				if (error) {
 					logger.error(error);
 

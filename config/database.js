@@ -1,14 +1,14 @@
 const { Sequelize } = require("sequelize");
 const logger = require("../src/utils/logger");
-require("dotenv").config();
+const config = require("./index");
 
 // Create a Sequelize instance and connect to the database
 const sequelize = new Sequelize(
-	process.env.DB_NAME,
-	process.env.DB_USER,
-	process.env.DB_PASSWORD,
+	config.db.name,
+	config.db.user,
+	config.db.password,
 	{
-		host: process.env.DB_HOST,
+		host: config.db.host,
 		dialect: "postgres",
 	}
 );
