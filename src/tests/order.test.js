@@ -1,142 +1,193 @@
 /* eslint-disable no-undef */
+jest.mock("../models/users");
+jest.mock("../models/products");
+jest.mock("../models/orders");
+jest.mock("../utils/logger");
+
 const request = require("supertest");
+const jwt = require("jsonwebtoken");
 const app = require("../app");
+const users = require("../models/users");
+const products = require("../models/products");
+const orders = require("../models/orders");
+
+const createToken = (role = "admin", userId = 1) =>
+	jwt.sign({ userId, role }, process.env.JWT_SECRET);
 
 describe("Order APIs", () => {
-	let token; // JWT token for authentication
-
-	// Run this before each test to obtain the JWT token
-	beforeEach(async () => {
-		const response = await request(app).post("/auth/login").send({
-			username: "your_username",
-			password: "your_password",
-		});
-		token = response.body.token;
+	beforeEach(() => {
+		jest.clearAllMocks();
+		orders.sequelize.transaction.mockImplementation(async (callback) =>
+			callback({
+				LOCK: {
+					UPDATE: "UPDATE",
+				},
+			})
+		);
 	});
 
-	// Test GET /orders
 	describe("GET /order/orders", () => {
 		it("should return all orders", async () => {
+			orders.findAll.mockResolvedValue([{ order_id: 1, quantity: 2 }]);
+
 			const response = await request(app)
 				.get("/order/orders")
-				.set("Authorization", `Bearer ${token}`);
+				.set("Authorization", `Bearer ${createToken("admin")}`);
+
 			expect(response.status).toBe(200);
-			expect(response.body).toBeDefined();
-			expect(Array.isArray(response.body)).toBeTruthy();
+			expect(response.body.success).toBe(true);
+			expect(Array.isArray(response.body.data)).toBe(true);
 		});
 	});
 
-	// Test GET /orders/:id
 	describe("GET /order/orders/:id", () => {
 		it("should return a specific order", async () => {
-			const response = await request(app)
-				.get("/order/orders/1") // Assuming ID 1 exists
-				.set("Authorization", `Bearer ${token}`);
+			orders.findByPk.mockResolvedValue({ order_id: 1, quantity: 2 });
+
+			const response = await request(app).get("/order/orders/1");
+
 			expect(response.status).toBe(200);
-			expect(response.body).toBeDefined();
-			expect(response.body.order_id).toBe(1); // Assuming ID 1 exists
+			expect(response.body.success).toBe(true);
+			expect(response.body.data.order_id).toBe(1);
 		});
 
 		it("should return 404 if order not found", async () => {
-			const response = await request(app)
-				.get("/order/orders/999") // Assuming ID 999 doesn't exist
-				.set("Authorization", `Bearer ${token}`);
+			orders.findByPk.mockResolvedValue(null);
+
+			const response = await request(app).get("/order/orders/999");
+
 			expect(response.status).toBe(404);
-			expect(response.body).toBeDefined();
-			expect(response.body.error).toBe("Order not found");
+			expect(response.body.success).toBe(false);
+			expect(response.body.error.message).toBe("Order not found");
 		});
 	});
 
-	// Test POST /orders
 	describe("POST /order/orders", () => {
 		it("should create a new order", async () => {
-			const newOrder = {
-				customer_id: 1, // Assuming customer ID 1 exists
+			users.findByPk.mockResolvedValue({ user_id: 1 });
+			const product = {
+				product_id: 1,
+				price: 10,
+				total_units: 50,
+				update: jest.fn(async (values) => Object.assign(product, values)),
+			};
+			products.findByPk.mockResolvedValue(product);
+			orders.create.mockResolvedValue({
+				order_id: 1,
+				customer_id: 1,
+				product_id: 1,
+				quantity: 10,
+				total_amount: 100,
+				order_date: "2022-01-01",
+			});
+
+			const response = await request(app).post("/order/orders").send({
+				customer_id: 1,
 				product_id: 1,
 				quantity: 10,
 				order_date: "2022-01-01",
-			};
+			});
 
-			const response = await request(app)
-				.post("/order/orders")
-				.set("Authorization", `Bearer ${token}`)
-				.send(newOrder);
 			expect(response.status).toBe(201);
-			expect(response.body).toBeDefined();
-			expect(response.body.customer_id).toBe(newOrder.customer_id);
+			expect(response.body.success).toBe(true);
+			expect(response.body.data.customer_id).toBe(1);
+			expect(response.body.data.total_amount).toBe(100);
 		});
 
-		it("should return 400 if missing required fields", async () => {
-			const invalidOrder = {
-				customer_id: 1, // Assuming customer ID 1 exists
+		it("should return 400 if validation fails", async () => {
+			const response = await request(app).post("/order/orders").send({
+				customer_id: 1,
 				product_id: 1,
-				// Missing quantity, total_amount, order_date
-			};
+			});
 
-			const response = await request(app)
-				.post("/order/orders")
-				.set("Authorization", `Bearer ${token}`)
-				.send(invalidOrder);
 			expect(response.status).toBe(400);
-			expect(response.body).toBeDefined();
-			expect(response.body.error).toBe("Missing required fields");
+			expect(response.body.success).toBe(false);
+			expect(response.body.error.message).toBe("Validation failed");
 		});
 	});
 
-	// Test PUT /orders/:id
 	describe("PUT /order/orders/:id", () => {
 		it("should update an order", async () => {
-			const updatedOrder = {
-				customer_id: 1, // Assuming customer ID 1 exists
+			const existingOrder = {
+				order_id: 1,
 				product_id: 1,
-				quantity: 20,
-				order_date: "2022-02-01",
+				quantity: 2,
+				update: jest.fn(async (values) => Object.assign(existingOrder, values)),
 			};
+			orders.findByPk.mockResolvedValue(existingOrder);
+			users.findByPk.mockResolvedValue({ user_id: 1 });
+			const product = {
+				product_id: 1,
+				price: 10,
+				total_units: 50,
+				update: jest.fn(async (values) => Object.assign(product, values)),
+			};
+			products.findByPk.mockResolvedValue(product);
 
-			const response = await request(app)
-				.put("/order/orders/1") // Assuming ID 1 exists
-				.set("Authorization", `Bearer ${token}`)
-				.send(updatedOrder);
+			const response = await request(app).put("/order/orders/1").send({
+				customer_id: 1,
+				product_id: 1,
+				quantity: 5,
+				order_date: "2022-02-01",
+			});
+
 			expect(response.status).toBe(200);
-			expect(response.body).toBeDefined();
-			expect(response.body.quantity).toBe(updatedOrder.quantity);
+			expect(response.body.success).toBe(true);
+			expect(response.body.data.quantity).toBe(5);
+			expect(response.body.data.total_amount).toBe(50);
 		});
 
 		it("should return 404 if order not found", async () => {
-			const updatedOrder = {
-				customer_id: 1, // Assuming customer ID 1 exists
-				product_id: 1,
-				quantity: 20,
-				order_date: "2022-02-01",
-			};
+			orders.findByPk.mockResolvedValue(null);
 
-			const response = await request(app)
-				.put("/order/orders/999") // Assuming ID 999 doesn't exist
-				.set("Authorization", `Bearer ${token}`)
-				.send(updatedOrder);
+			const response = await request(app).put("/order/orders/999").send({
+				customer_id: 1,
+				product_id: 1,
+				quantity: 5,
+				order_date: "2022-02-01",
+			});
+
 			expect(response.status).toBe(404);
-			expect(response.body).toBeDefined();
-			expect(response.body.error).toBe("Order not found");
+			expect(response.body.success).toBe(false);
+			expect(response.body.error.message).toBe("Order not found");
 		});
 	});
 
-	// Test DELETE /orders/:id
 	describe("DELETE /order/orders/:id", () => {
 		it("should delete an order", async () => {
+			const existingOrder = {
+				order_id: 1,
+				product_id: 1,
+				quantity: 2,
+				destroy: jest.fn(async () => true),
+			};
+			orders.findByPk.mockResolvedValue(existingOrder);
+			const product = {
+				product_id: 1,
+				total_units: 10,
+				update: jest.fn(async (values) => Object.assign(product, values)),
+			};
+			products.findByPk.mockResolvedValue(product);
+
 			const response = await request(app)
-				.delete("/order/orders/1") // Assuming ID 1 exists
-				.set("Authorization", `Bearer ${token}`);
-			expect(response.status).toBe(204);
-			expect(response.body).toMatchObject({});
+				.delete("/order/orders/1")
+				.set("Authorization", `Bearer ${createToken("admin")}`);
+
+			expect(response.status).toBe(200);
+			expect(response.body.success).toBe(true);
+			expect(response.body.message).toBe("Order deleted successfully");
 		});
 
 		it("should return 404 if order not found", async () => {
+			orders.findByPk.mockResolvedValue(null);
+
 			const response = await request(app)
-				.delete("/order/orders/999") // Assuming ID 999 doesn't exist
-				.set("Authorization", `Bearer ${token}`);
+				.delete("/order/orders/999")
+				.set("Authorization", `Bearer ${createToken("admin")}`);
+
 			expect(response.status).toBe(404);
-			expect(response.body).toBeDefined();
-			expect(response.body.error).toBe("Order not found");
+			expect(response.body.success).toBe(false);
+			expect(response.body.error.message).toBe("Order not found");
 		});
 	});
 });
