@@ -13,7 +13,6 @@ const registerUser = async (req, res) => {
 		email: email_,
 		phone_number,
 		address,
-		role,
 	} = req.body;
 
 	try {
@@ -42,7 +41,7 @@ const registerUser = async (req, res) => {
 			email: email_,
 			phone_number,
 			address,
-			role,
+			role: "customer",
 		});
 
 		return sendSuccess(res, 201, null, "User registered successfully");

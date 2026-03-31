@@ -32,12 +32,14 @@ describe("Auth APIs", () => {
 				phone_number: "1234567890",
 				password: "password",
 				address: "123 Street, City",
-				role: "customer",
 			});
 
 			expect(response.status).toBe(201);
 			expect(response.body.success).toBe(true);
 			expect(response.body.message).toBe("User registered successfully");
+			expect(users.create).toHaveBeenCalledWith(
+				expect.objectContaining({ role: "customer" })
+			);
 		});
 
 		it("should return 400 if username already taken", async () => {
@@ -49,7 +51,6 @@ describe("Auth APIs", () => {
 				phone_number: "1234567890",
 				password: "password",
 				address: "123 Street, City",
-				role: "customer",
 			});
 
 			expect(response.status).toBe(400);
@@ -68,12 +69,33 @@ describe("Auth APIs", () => {
 				phone_number: "1234567890",
 				password: "password",
 				address: "123 Street, City",
-				role: "customer",
 			});
 
 			expect(response.status).toBe(400);
 			expect(response.body.success).toBe(false);
 			expect(response.body.error.message).toBe("Email already registered");
+		});
+
+		it("should reject role selection during public registration", async () => {
+			const response = await request(app).post("/auth/register").send({
+				username: "newuser",
+				email: "newuser@example.com",
+				phone_number: "1234567890",
+				password: "password",
+				address: "123 Street, City",
+				role: "admin",
+			});
+
+			expect(response.status).toBe(422);
+			expect(response.body.success).toBe(false);
+			expect(response.body.error.message).toBe("Validation failed");
+			expect(response.body.error.details).toEqual(
+				expect.arrayContaining([
+					expect.objectContaining({
+						msg: "Role cannot be set during public registration",
+					}),
+				])
+			);
 		});
 	});
 

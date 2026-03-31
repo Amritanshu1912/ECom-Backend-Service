@@ -30,7 +30,7 @@ const {
  *       content:
  *         application/json:
  *           schema:
- *             $ref: '#/components/schemas/RegisterRequest'
+ *             $ref: '#/components/schemas/PublicRegisterRequest'
  *     responses:
  *       201:
  *         description: User registered successfully

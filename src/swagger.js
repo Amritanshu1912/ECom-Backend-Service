@@ -51,16 +51,9 @@ const options = {
 						},
 					},
 				},
-				RegisterRequest: {
+				PublicRegisterRequest: {
 					type: "object",
-					required: [
-						"username",
-						"email",
-						"phone_number",
-						"password",
-						"address",
-						"role",
-					],
+					required: ["username", "email", "phone_number", "password", "address"],
 					properties: {
 						username: { type: "string", example: "johndoe" },
 						email: {
@@ -80,11 +73,6 @@ const options = {
 						address: {
 							type: "string",
 							example: "123 Main St, City",
-						},
-						role: {
-							type: "string",
-							enum: ["admin", "support", "customer"],
-							example: "customer",
 						},
 					},
 				},
@@ -141,7 +129,41 @@ const options = {
 					},
 				},
 				UserRequest: {
-					allOf: [{ $ref: "#/components/schemas/RegisterRequest" }],
+					type: "object",
+					required: [
+						"username",
+						"email",
+						"phone_number",
+						"password",
+						"address",
+						"role",
+					],
+					properties: {
+						username: { type: "string", example: "johndoe" },
+						email: {
+							type: "string",
+							format: "email",
+							example: "johndoe@example.com",
+						},
+						phone_number: {
+							type: "string",
+							example: "9876543210",
+						},
+						password: {
+							type: "string",
+							format: "password",
+							example: "password123",
+						},
+						address: {
+							type: "string",
+							example: "123 Main St, City",
+						},
+						role: {
+							type: "string",
+							enum: ["admin", "support", "customer"],
+							example: "customer",
+						},
+					},
 				},
 				ProductResponse: {
 					type: "object",

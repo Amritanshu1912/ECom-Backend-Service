@@ -17,8 +17,9 @@ const validateRegisterUser = [
 		.withMessage("Password must be at least 6 characters"),
 	body("address").trim().notEmpty().withMessage("Address is required"),
 	body("role")
-		.isIn(["admin", "support", "customer"])
-		.withMessage("Invalid role value"),
+		.not()
+		.exists()
+		.withMessage("Role cannot be set during public registration"),
 	// Add more validation rules as needed
 ];
 

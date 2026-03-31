@@ -98,6 +98,8 @@ Authentication:
 - `POST /auth/login`
 - `POST /auth/logout`
 
+Public registration creates `customer` accounts only.
+
 Users:
 
 - `GET /user/users`
