@@ -1,11 +1,12 @@
 {
   "name": "ordermp",
   "version": "1.0.0",
-  "description": "",
+  "description": "Backend API for an e-commerce management system built with Express, Sequelize, and PostgreSQL.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "jest"
+    "test": "jest",
+    "test:watch": "jest --watch"
   },
   "keywords": [],
   "author": "",

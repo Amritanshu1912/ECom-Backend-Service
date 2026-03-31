@@ -1,25 +1,18 @@
 # E-Commerce Management System
 
-This is an order management system built using Node.js, Express, and a database (PostgreSQL). It provides functionality for user authentication, order creation and inventory management.
+Backend API for an e-commerce management system built with Node.js, Express, Sequelize, and PostgreSQL.
 
-## Features
+## Highlights
 
-- User authentication: Register, login, and logout functionality with password encryption and JWT token-based authentication.
-- Order management: CRUD operations for orders with order number, products, and quantities.
-- Inventory management: Track product inventory levels and update quantities when orders are placed or fulfilled via different authorised roles.
-
-## Technologies Learned
-
-During the development of this project, I have learned and implemented the following features:
-
-- Unit and integration tests using Jest and supertest.
-- Dedicated loggers for logging application events and errors using Winston.
-- User authentication and authorization using JWT tokens.
-- Utilization of Node.js libraries like bcrypt, express-validator, helmet, jsonwebtoken, winston, etc.
+- JWT-based authentication and role-based authorization
+- CRUD APIs for users, products, and orders
+- request validation with `express-validator`
+- Swagger/OpenAPI documentation
+- Winston-based logging and centralized error handling
+- Jest + Supertest test suite
+- inventory-aware order flow with server-side order total calculation
 
 ## Tech Stack
-
-The project utilizes the following backend technologies and libraries:
 
 - Node.js
 - Express
@@ -27,106 +20,113 @@ The project utilizes the following backend technologies and libraries:
 - Sequelize
 - bcrypt
 - jsonwebtoken
-- winston
-- jest
-- supertest
+- Swagger (`swagger-jsdoc`, `swagger-ui-express`)
+- Winston
+- Jest
+- Supertest
 
-## Installation
+## Project Structure
 
-1. Clone the repository:
+```text
+config/          database configuration
+src/app.js       Express app setup
+server.js        server bootstrap
+src/controllers  request handlers
+src/routes       API routes + Swagger annotations
+src/models       Sequelize models
+src/validators   request validation
+src/middlewares  auth and error middleware
+src/tests        API tests
+src/utils        logger, token, and response helpers
+src/migrations   SQL seed/setup script
+```
 
-```console
+## Setup
+
+1. Clone the repository.
+
+```bash
 git clone https://github.com/Amritanshu1912/E-Commerce-Management.git
+cd E-Commerce-Management
 ```
 
-2. Install the dependencies:
+2. Install dependencies.
 
-```console
-cd E-Commerce-Management npm install
-
+```bash
+npm install
 ```
 
-3. Set up the database:
+3. Configure environment variables in `.env`.
 
-- Create a new database for the project.
-- You can use the seeder file in the root directory to seed tables with dummy data
-- Update the database configuration in `config/database.js`.
+Expected values:
 
-4. Start the server:
+- `APP_PORT`
+- `DB_HOST`
+- `DB_NAME`
+- `DB_USER`
+- `DB_PASSWORD`
+- `JWT_SECRET`
 
-```console
+4. Create the PostgreSQL database and seed it using `src/migrations/seeder.sql`.
+
+5. Start the server.
+
+```bash
 npm start
-
 ```
 
-5. You can make requests at [http://localhost:3000](http://localhost/:3000).
+## Available Scripts
 
-## API Documentation
+- `npm start` starts the API server
+- `npm test` runs the Jest test suite
+- `npm run test:watch` runs tests in watch mode
 
-- The API documentation for this project is automatically generated using Swagger/OpenAPI.
-- Access the API documentation at [http://localhost:3000/docs](http://localhost:3000/docs).
+## Local URLs
 
-### API Endpoints
+- API base URL: `http://localhost:3000`
+- Swagger docs: `http://localhost:3000/api-docs`
+- Health check: `http://localhost:3000/health`
+
+## Main API Areas
 
 Authentication:
 
-POST /auth/register: Create a new user account.
-POST /auth/login: Authenticate a user and generate a JWT token.
-POST /auth/logout: Log out the current user.
+- `POST /auth/register`
+- `POST /auth/login`
+- `POST /auth/logout`
 
-User Management:
+Users:
 
-GET /user/users: Get a list of all users.
-GET /user/users/:id: Get details of a specific user.
-POST /user/users Create a new user.  
-PUT /user/users/:id: Update user details.
-DELETE /user/users/:id: Delete a user.
+- `GET /user/users`
+- `GET /user/users/:id`
+- `POST /user/users`
+- `PUT /user/users/:id`
+- `DELETE /user/users/:id`
 
-Order Management:
+Products:
 
-GET /order/orders: Get a list of all orders.
-GET /order/orders/:id: Get details of a specific order.
-POST /order/orders: Create a new order.
-PUT /order/orders/:id: Update order details.
-DELETE /order/orders/:id: Delete an order.
+- `GET /product/products`
+- `GET /product/products/:id`
+- `POST /product/products`
+- `PUT /product/products/:id`
+- `DELETE /product/products/:id`
 
-Product Management:
+Orders:
 
-GET /product/products: Get a list of all products.
-GET /product/products/:id: Get details of a specific product.
-POST /product/products: Create a new product.
-PUT /product/products/:id: Update product details.
-DELETE /product/products/:id: Delete a product.
+- `GET /order/orders`
+- `GET /order/orders/:id`
+- `POST /order/orders`
+- `PUT /order/orders/:id`
+- `DELETE /order/orders/:id`
 
-## Contributing
+Use the Swagger docs as the source of truth for request and response formats.
 
-Contributions are welcome! If you'd like to contribute to this project, please follow these steps:
+## Notes
 
-1. Fork the repository.
-2. Create a new branch for your feature/fix:
-
-```console
-git checkout -b feature/my-feature
-
-```
-
-3. Make your changes and commit them:
-
-```console
-git commit -m "Add my feature"
-
-```
-
-4. Push to your forked repository:
-
-```console
-git push origin feature/my-feature
-
-```
-
-5. Open a pull request on the original repository.
-
-Please ensure that your contributions adhere to the project's coding conventions and include relevant tests.
+- Product creation and updates require `total_units`.
+- Order totals are calculated server-side from product price and quantity.
+- Order create/update/delete now adjust product inventory.
+- Some follow-up improvements are tracked in `PROJECT_REVIEW.md`.
 
 ## License
 
