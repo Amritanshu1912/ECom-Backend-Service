@@ -93,6 +93,7 @@ router.get("/orders", authenticate, authorize(allowedRoles), getAllOrders);
 // Route: Get details of a specific order
 router.get(
 	"/orders/:id",
+	authenticate,
 	validateOrderId,
 	handleValidationErrors,
 	getOrderById
@@ -133,6 +134,7 @@ router.get(
 // Route: Create a new order
 router.post(
 	"/orders",
+	authenticate,
 	validateCreateOrder,
 	handleValidationErrors,
 	createOrder
@@ -181,6 +183,8 @@ router.post(
 // Route: Update order details
 router.put(
 	"/orders/:id",
+	authenticate,
+	authorize(allowedRoles),
 	validateUpdateOrder,
 	handleValidationErrors,
 	updateOrder

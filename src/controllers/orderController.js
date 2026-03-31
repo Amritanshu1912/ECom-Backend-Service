@@ -7,6 +7,16 @@ const { sendSuccess, sendError } = require("../utils/response");
 const buildOrderAmount = (price, quantity) =>
 	Number((Number(price) * Number(quantity)).toFixed(2));
 
+const canManageAllOrders = (role) => ["admin", "support"].includes(role);
+
+const resolveCustomerIdForCreate = (req) => {
+	if (req.user.role === "customer") {
+		return req.user.userId;
+	}
+
+	return Number(req.body.customer_id);
+};
+
 // Get a list of all orders
 const getAllOrders = async (req, res) => {
 	try {
@@ -30,6 +40,14 @@ const getOrderById = async (req, res) => {
 		if (!order) {
 			return sendError(res, 404, "Order not found");
 		}
+
+		if (
+			req.user.role === "customer" &&
+			Number(order.customer_id) !== Number(req.user.userId)
+		) {
+			return sendError(res, 403, "Forbidden: Access denied");
+		}
+
 		return sendSuccess(res, 200, order);
 	} catch (error) {
 		logger.error(error);
@@ -39,7 +57,13 @@ const getOrderById = async (req, res) => {
 
 // Create a new order
 const createOrder = async (req, res) => {
-	const { customer_id, product_id, quantity, order_date } = req.body;
+	const { product_id, quantity, order_date } = req.body;
+	const customer_id = resolveCustomerIdForCreate(req);
+
+	if (!customer_id) {
+		return sendError(res, 400, "Customer ID is required");
+	}
+
 	try {
 		const order = await orders.sequelize.transaction(async (transaction) => {
 			const customer = await users.findByPk(customer_id, { transaction });
@@ -108,7 +132,11 @@ const updateOrder = async (req, res) => {
 					throw error;
 				}
 
-				const customer = await users.findByPk(customer_id, {
+				const resolvedCustomerId =
+					customer_id === undefined
+						? existingOrder.customer_id
+						: Number(customer_id);
+				const customer = await users.findByPk(resolvedCustomerId, {
 					transaction,
 				});
 				if (!customer) {
@@ -175,7 +203,7 @@ const updateOrder = async (req, res) => {
 				const total_amount = buildOrderAmount(nextProduct.price, quantity);
 				await existingOrder.update(
 					{
-						customer_id,
+						customer_id: resolvedCustomerId,
 						product_id,
 						quantity,
 						total_amount,
