@@ -72,6 +72,9 @@ The app now validates the required database and auth environment variables on st
 
 4. Create the PostgreSQL database and seed it using `src/migrations/seeder.sql`.
 
+The seed script resets the demo tables, creates hashed demo users, and uses
+`password123` for the seeded accounts.
+
 5. Start the server.
 
 ```bash
