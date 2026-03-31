@@ -1,12 +1,8 @@
 /* eslint-disable no-undef */
 const request = require("supertest");
-const { app, server } = require("../app");
+const app = require("../app");
 
 describe("User APIs", () => {
-	afterAll((done) => {
-		server.close(done);
-	});
-
 	let token; // JWT token for authentication
 
 	// Run this before each test to obtain the JWT token
