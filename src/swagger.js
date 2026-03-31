@@ -208,14 +208,12 @@ const options = {
 						"customer_id",
 						"product_id",
 						"quantity",
-						"total_amount",
 						"order_date",
 					],
 					properties: {
 						customer_id: { type: "integer", example: 1 },
 						product_id: { type: "integer", example: 1 },
 						quantity: { type: "integer", example: 2 },
-						total_amount: { type: "number", example: 199.98 },
 						order_date: {
 							type: "string",
 							format: "date",

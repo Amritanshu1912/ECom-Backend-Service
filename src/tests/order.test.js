@@ -52,9 +52,8 @@ describe("Order APIs", () => {
 		it("should create a new order", async () => {
 			const newOrder = {
 				customer_id: 1, // Assuming customer ID 1 exists
-				product_id: "product_id",
+				product_id: 1,
 				quantity: 10,
-				total_amount: 99.99,
 				order_date: "2022-01-01",
 			};
 
@@ -70,7 +69,7 @@ describe("Order APIs", () => {
 		it("should return 400 if missing required fields", async () => {
 			const invalidOrder = {
 				customer_id: 1, // Assuming customer ID 1 exists
-				product_id: "product_id",
+				product_id: 1,
 				// Missing quantity, total_amount, order_date
 			};
 
@@ -89,9 +88,8 @@ describe("Order APIs", () => {
 		it("should update an order", async () => {
 			const updatedOrder = {
 				customer_id: 1, // Assuming customer ID 1 exists
-				product_id: "product_id",
+				product_id: 1,
 				quantity: 20,
-				total_amount: 199.99,
 				order_date: "2022-02-01",
 			};
 
@@ -107,9 +105,8 @@ describe("Order APIs", () => {
 		it("should return 404 if order not found", async () => {
 			const updatedOrder = {
 				customer_id: 1, // Assuming customer ID 1 exists
-				product_id: "product_id",
+				product_id: 1,
 				quantity: 20,
-				total_amount: 199.99,
 				order_date: "2022-02-01",
 			};
 

@@ -16,10 +16,6 @@ const validateCreateOrder = [
 		.notEmpty()
 		.isInt({ min: 1 })
 		.withMessage("Quantity must be a positive integer"),
-	body("total_amount")
-		.notEmpty()
-		.isDecimal({ min: 0 })
-		.withMessage("Total amount must be a non-negative decimal"),
 	body("order_date").notEmpty().withMessage("Order date is required"),
 ];
 
@@ -35,10 +31,6 @@ const validateUpdateOrder = [
 		.notEmpty()
 		.isInt({ min: 1 })
 		.withMessage("Quantity must be a positive integer"),
-	body("total_amount")
-		.notEmpty()
-		.isDecimal({ min: 0 })
-		.withMessage("Total amount must be a non-negative decimal"),
 	body("order_date").notEmpty().withMessage("Order date is required"),
 ];
 

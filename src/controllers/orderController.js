@@ -1,5 +1,10 @@
 const orders = require("../models/orders.js");
+const products = require("../models/products.js");
+const users = require("../models/users.js");
 const logger = require("../utils/logger.js");
+
+const buildOrderAmount = (price, quantity) =>
+	Number((Number(price) * Number(quantity)).toFixed(2));
 
 // Get a list of all orders
 const getAllOrders = async (req, res) => {
@@ -33,51 +38,163 @@ const getOrderById = async (req, res) => {
 
 // Create a new order
 const createOrder = async (req, res) => {
-	const { customer_id, product_id, quantity, total_amount, order_date } =
-		req.body;
+	const { customer_id, product_id, quantity, order_date } = req.body;
 	try {
-		const order = await orders.create({
-			customer_id,
-			product_id,
-			quantity,
-			total_amount,
-			order_date,
+		const order = await orders.sequelize.transaction(async (transaction) => {
+			const customer = await users.findByPk(customer_id, { transaction });
+			if (!customer) {
+				const error = new Error("Customer not found");
+				error.statusCode = 404;
+				throw error;
+			}
+
+			const product = await products.findByPk(product_id, {
+				transaction,
+				lock: transaction.LOCK.UPDATE,
+			});
+			if (!product) {
+				const error = new Error("Product not found");
+				error.statusCode = 404;
+				throw error;
+			}
+
+			if (product.total_units < quantity) {
+				const error = new Error("Insufficient stock for requested quantity");
+				error.statusCode = 400;
+				throw error;
+			}
+
+			const total_amount = buildOrderAmount(product.price, quantity);
+
+			await product.update(
+				{ total_units: product.total_units - quantity },
+				{ transaction }
+			);
+
+			return orders.create(
+				{
+					customer_id,
+					product_id,
+					quantity,
+					total_amount,
+					order_date,
+				},
+				{ transaction }
+			);
 		});
 		res.status(201).json(order);
 	} catch (error) {
 		logger.error(error);
-		res.status(400).json({ message: error.message });
+		res
+			.status(error.statusCode || 400)
+			.json({ message: error.message });
 	}
 };
 
 // Update order details
 const updateOrder = async (req, res) => {
 	const { id } = req.params;
-	const { customer_id, product_id, quantity, total_amount, order_date } =
-		req.body;
+	const { customer_id, product_id, quantity, order_date } = req.body;
 	try {
-		const [numAffectedRows] = await orders.update(
-			{
-				customer_id,
-				product_id,
-				quantity,
-				total_amount,
-				order_date,
-			},
-			{
-				where: { order_id: id },
+		const updatedOrder = await orders.sequelize.transaction(
+			async (transaction) => {
+				const existingOrder = await orders.findByPk(id, {
+					transaction,
+					lock: transaction.LOCK.UPDATE,
+				});
+
+				if (!existingOrder) {
+					const error = new Error("Order not found");
+					error.statusCode = 404;
+					throw error;
+				}
+
+				const customer = await users.findByPk(customer_id, {
+					transaction,
+				});
+				if (!customer) {
+					const error = new Error("Customer not found");
+					error.statusCode = 404;
+					throw error;
+				}
+
+				const currentProduct = await products.findByPk(
+					existingOrder.product_id,
+					{
+						transaction,
+						lock: transaction.LOCK.UPDATE,
+					}
+				);
+				const nextProduct = await products.findByPk(product_id, {
+					transaction,
+					lock: transaction.LOCK.UPDATE,
+				});
+
+				if (!currentProduct || !nextProduct) {
+					const error = new Error("Product not found");
+					error.statusCode = 404;
+					throw error;
+				}
+
+				if (existingOrder.product_id === Number(product_id)) {
+					const quantityDelta = quantity - existingOrder.quantity;
+					if (quantityDelta > 0 && nextProduct.total_units < quantityDelta) {
+						const error = new Error(
+							"Insufficient stock for requested quantity"
+						);
+						error.statusCode = 400;
+						throw error;
+					}
+
+					await nextProduct.update(
+						{ total_units: nextProduct.total_units - quantityDelta },
+						{ transaction }
+					);
+				} else {
+					await currentProduct.update(
+						{
+							total_units:
+								currentProduct.total_units + existingOrder.quantity,
+						},
+						{ transaction }
+					);
+
+					if (nextProduct.total_units < quantity) {
+						const error = new Error(
+							"Insufficient stock for requested quantity"
+						);
+						error.statusCode = 400;
+						throw error;
+					}
+
+					await nextProduct.update(
+						{ total_units: nextProduct.total_units - quantity },
+						{ transaction }
+					);
+				}
+
+				const total_amount = buildOrderAmount(nextProduct.price, quantity);
+				await existingOrder.update(
+					{
+						customer_id,
+						product_id,
+						quantity,
+						total_amount,
+						order_date,
+					},
+					{ transaction }
+				);
+
+				return existingOrder;
 			}
 		);
 
-		if (numAffectedRows === 0) {
-			return res.status(404).json({ error: "Order not found" });
-		}
-
-		const updatedOrder = await orders.findByPk(id);
 		return res.status(200).json(updatedOrder);
 	} catch (error) {
 		logger.error(error);
-		res.status(400).json({ message: error.message });
+		return res
+			.status(error.statusCode || 400)
+			.json({ error: error.message });
 	}
 };
 
@@ -85,16 +202,37 @@ const updateOrder = async (req, res) => {
 const deleteOrder = async (req, res) => {
 	const { id } = req.params;
 	try {
-		const numAffectedRows = await orders.destroy({
-			where: { order_id: id },
+		await orders.sequelize.transaction(async (transaction) => {
+			const order = await orders.findByPk(id, {
+				transaction,
+				lock: transaction.LOCK.UPDATE,
+			});
+			if (!order) {
+				const error = new Error("Order not found");
+				error.statusCode = 404;
+				throw error;
+			}
+
+			const product = await products.findByPk(order.product_id, {
+				transaction,
+				lock: transaction.LOCK.UPDATE,
+			});
+			if (product) {
+				await product.update(
+					{ total_units: product.total_units + order.quantity },
+					{ transaction }
+				);
+			}
+
+			await order.destroy({ transaction });
 		});
-		if (numAffectedRows === 0) {
-			return res.status(404).json({ error: "Order not found" });
-		}
-		res.status(200).json({ message: "orders deleted successfully" });
+
+		return res.status(200).json({ message: "Order deleted successfully" });
 	} catch (error) {
 		logger.error(error);
-		res.status(400).json({ message: error.message });
+		return res
+			.status(error.statusCode || 400)
+			.json({ error: error.message });
 	}
 };
 
