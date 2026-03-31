@@ -4,11 +4,11 @@ const logger = require("../utils/logger.js");
 // Get a list of all orders
 const getAllOrders = async (req, res) => {
 	try {
-		const orders = await orders.findAll();
-		if (orders.length === 0) {
+		const orderList = await orders.findAll();
+		if (orderList.length === 0) {
 			res.status(404).json({ message: "No orders found" });
 		} else {
-			res.status(200).json(orders);
+			res.status(200).json(orderList);
 		}
 	} catch (error) {
 		logger.error(error);
@@ -65,22 +65,16 @@ const updateOrder = async (req, res) => {
 				order_date,
 			},
 			{
-				where: { id },
+				where: { order_id: id },
 			}
 		);
 
 		if (numAffectedRows === 0) {
-			return res.status(404).json({ message: "Order not found" });
+			return res.status(404).json({ error: "Order not found" });
 		}
 
-		res.status(200).json(
-			id,
-			customer_id,
-			product_id,
-			quantity,
-			total_amount,
-			order_date
-		);
+		const updatedOrder = await orders.findByPk(id);
+		return res.status(200).json(updatedOrder);
 	} catch (error) {
 		logger.error(error);
 		res.status(400).json({ message: error.message });
@@ -92,10 +86,10 @@ const deleteOrder = async (req, res) => {
 	const { id } = req.params;
 	try {
 		const numAffectedRows = await orders.destroy({
-			where: { id },
+			where: { order_id: id },
 		});
 		if (numAffectedRows === 0) {
-			return res.status(404).json({ message: "Order not found" });
+			return res.status(404).json({ error: "Order not found" });
 		}
 		res.status(200).json({ message: "orders deleted successfully" });
 	} catch (error) {

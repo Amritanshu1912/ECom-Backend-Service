@@ -4,8 +4,8 @@ const logger = require("../utils/logger");
 // Get all products
 const getAllProducts = async (req, res) => {
 	try {
-		const products = await products.findAll();
-		res.status(200).json(products);
+		const productList = await products.findAll();
+		res.status(200).json(productList);
 	} catch (error) {
 		logger.error(error);
 		res.status(500).json({ error: "Failed to fetch products" });
@@ -20,7 +20,7 @@ const getProductById = async (req, res) => {
 		if (product) {
 			res.status(200).json(product);
 		} else {
-			res.status(404).json({ error: "products not found" });
+			res.status(404).json({ error: "Product not found" });
 		}
 	} catch (error) {
 		logger.error(error);
@@ -54,7 +54,7 @@ const updateProduct = async (req, res) => {
 	try {
 		const [numAffectedRows] = await products.update(
 			{ name, description, price },
-			{ where: { id } }
+			{ where: { product_id: id } }
 		);
 
 		if (numAffectedRows === 0) {
@@ -74,7 +74,7 @@ const deleteProduct = async (req, res) => {
 	const { id } = req.params;
 	try {
 		const numAffectedRows = await products.destroy({
-			where: { id },
+			where: { product_id: id },
 		});
 
 		if (numAffectedRows === 0) {
