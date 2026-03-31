@@ -83,16 +83,7 @@ router.post(
 	"/login",
 	validateLoginUser,
 	handleValidationErrors,
-	(req, res, next) => {
-		// Check if isFirstTimeLogin is true
-		if (req.body.isFirstTimeLogin) {
-			// Use loginUser middleware
-			loginUser(req, res, next);
-		} else {
-			// Use authenticate middleware
-			authenticate(req, res, next);
-		}
-	}
+	loginUser
 );
 
 /**
@@ -112,6 +103,6 @@ router.post(
  *               $ref: '#/components/schemas/ErrorResponse'
  */
 // Route: Log out the current user
-router.post("/logout", logoutUser);
+router.post("/logout", authenticate, logoutUser);
 
 module.exports = router;

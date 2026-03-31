@@ -62,7 +62,7 @@ describe("Auth APIs", () => {
 			};
 
 			const response = await request(app)
-				.post("/register")
+				.post("/auth/register")
 				.send(existingEmail);
 			expect(response.status).toBe(400);
 			expect(response.body).toBeDefined();
@@ -72,11 +72,10 @@ describe("Auth APIs", () => {
 
 	// Test POST /login
 	describe("POST /auth/login", () => {
-		it("should authenticate a user and generate a JWT token (isFirstTimeLogin: true)", async () => {
+		it("should authenticate a user and generate a JWT token", async () => {
 			const user = {
 				username: "existinguser", // Assuming this username exists
 				password: "password",
-				isFirstTimeLogin: true,
 			};
 
 			const response = await request(app).post("/auth/login").send(user);
@@ -85,27 +84,19 @@ describe("Auth APIs", () => {
 			expect(response.body.token).toBeDefined();
 		});
 
-		it("should authenticate a user and verify a JWT token (isFirstTimeLogin: false)", async () => {
-			const user = {
-				username: "existinguser", // Assuming this username exists
-				password: "password",
-				isFirstTimeLogin: false,
-			};
-
+		it("should return 422 if required login fields are missing", async () => {
 			const response = await request(app)
 				.post("/auth/login")
-				.set("Authorization", `Bearer ${token}`)
-				.send(user);
-			expect(response.status).toBe(200);
+				.send({ username: "existinguser" });
+			expect(response.status).toBe(422);
 			expect(response.body).toBeDefined();
-			expect(response.body.token).toBeDefined();
+			expect(response.body.errors).toBeDefined();
 		});
 
 		it("should return 401 if invalid username or password", async () => {
 			const invalidUser = {
 				username: "nonexistentuser", // Assuming this username doesn't exist
 				password: "invalidpassword",
-				isFirstTimeLogin: true,
 			};
 
 			const response = await request(app)
@@ -136,6 +127,15 @@ describe("Auth APIs", () => {
 			expect(response.body.message).toBe(
 				"Unauthorized: No token provided"
 			);
+		});
+
+		it("should return 401 if token is invalid", async () => {
+			const response = await request(app)
+				.post("/auth/logout")
+				.set("Authorization", "Bearer invalid-token");
+			expect(response.status).toBe(401);
+			expect(response.body).toBeDefined();
+			expect(response.body.message).toBe("Unauthorized: Invalid token");
 		});
 	});
 });

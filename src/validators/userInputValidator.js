@@ -25,9 +25,6 @@ const validateRegisterUser = [
 const validateLoginUser = [
 	body("username").trim().notEmpty().withMessage("Username is required"),
 	body("password").notEmpty().withMessage("Password is required"),
-	body("isFirstTimeLogin")
-		.isBoolean()
-		.withMessage("isFirstTimeLogin is invalid boolean value"),
 	// Add more validation rules as needed
 ];
 

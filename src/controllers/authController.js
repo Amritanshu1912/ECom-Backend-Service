@@ -1,8 +1,8 @@
 require("dotenv").config();
 const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
 const users = require("../models/users");
 const logger = require("../utils/logger");
+const generateToken = require("../utils/generateToken");
 
 // registerUser: This function should handle the logic for creating a new user in your database.
 const registerUser = async (req, res) => {
@@ -79,17 +79,7 @@ const loginUser = async (req, res) => {
 				.json({ message: "Invalid username or password" });
 		}
 
-		// Generate a JWT token
-		const token = jwt.sign(
-			{
-				userId: user.user_id,
-				role: user.role,
-			},
-			process.env.JWT_SECRET,
-			{
-				expiresIn: "1h",
-			}
-		);
+		const token = generateToken(user);
 		return res.status(200).json({ token });
 	} catch (error) {
 		logger.error(error);
@@ -97,28 +87,19 @@ const loginUser = async (req, res) => {
 	}
 };
 
-// logoutUser: This function should handle the logic for invalidating the user's JWT token.
-const logoutUser = async (userId) => {
-	if (!userId) {
-		throw new Error("Invalid User ID");
-	}
-
+// logoutUser: Stateless JWT logout acknowledged by the API.
+const logoutUser = async (req, res) => {
 	try {
-		// Delete the user's access token from your database or revoke it in any way you handle tokens
-
-		// For example, you can have a "UserSession" model and delete the user's session by their id
-		await users.deleteOne({ userId });
-
-		// You can also invalidate the refreshToken so that the user is logged out across multiple devices
-		// await User.updateOne({ _id: userId }, { refreshToken: null });
-
-		return { status: "success", message: "User logged out successfully" };
+		return res.status(200).json({
+			status: "success",
+			message: "User logged out successfully",
+		});
 	} catch (error) {
-		return {
+		logger.error(error);
+		return res.status(500).json({
 			status: "error",
 			message: "Failed to logout user",
-			error: error.message,
-		};
+		});
 	}
 };
 

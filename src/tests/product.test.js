@@ -10,7 +10,6 @@ describe("Product APIs", () => {
 		const response = await request(app).post("/auth/login").send({
 			username: "your_username",
 			password: "your_password",
-			isFirstTimeLogin: true,
 		});
 		token = response.body.token;
 	});

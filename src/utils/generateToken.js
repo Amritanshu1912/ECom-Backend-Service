@@ -6,10 +6,10 @@ const jwt = require("jsonwebtoken");
 
 function generateToken(user) {
 	try {
-		const { id, email, role } = user;
+		const userId = user.user_id || user.id;
+		const { role } = user;
 		const payload = {
-			id,
-			email,
+			userId,
 			role,
 		};
 
