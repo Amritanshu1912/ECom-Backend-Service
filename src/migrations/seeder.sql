@@ -10,7 +10,8 @@ CREATE TABLE products (
 	product_id SERIAL PRIMARY KEY,
 	name VARCHAR(100) NOT NULL,
 	description VARCHAR(255) NOT NULL,
-	price DECIMAL(10, 2) NOT NULL CHECK (price > 0)
+	price DECIMAL(10, 2) NOT NULL CHECK (price > 0),
+	total_units INTEGER NOT NULL CHECK (total_units >= 0)
 );
 CREATE TABLE users (
 	user_id SERIAL PRIMARY KEY,
@@ -109,17 +110,17 @@ VALUES (
 		'Support Address 2',
 		'support'
 	);
-INSERT INTO products (name, description, price)
-VALUES ('Product A', 'Description A', 99.99),
-	('Product B', 'Description B', 49.99),
-	('Product C', 'Description C', 24.99),
-	('Product D', 'Description D', 129.99),
-	('Product E', 'Description E', 79.99),
-	('Product F', 'Description F', 39.99),
-	('Product G', 'Description G', 19.99),
-	('Product H', 'Description H', 149.99),
-	('Product I', 'Description I', 69.99),
-	('Product J', 'Description J', 34.99);
+INSERT INTO products (name, description, price, total_units)
+VALUES ('Product A', 'Description A', 99.99, 50),
+	('Product B', 'Description B', 49.99, 75),
+	('Product C', 'Description C', 24.99, 120),
+	('Product D', 'Description D', 129.99, 30),
+	('Product E', 'Description E', 79.99, 45),
+	('Product F', 'Description F', 39.99, 90),
+	('Product G', 'Description G', 19.99, 150),
+	('Product H', 'Description H', 149.99, 20),
+	('Product I', 'Description I', 69.99, 60),
+	('Product J', 'Description J', 34.99, 110);
 INSERT INTO orders (
 		customer_id,
 		product_id,

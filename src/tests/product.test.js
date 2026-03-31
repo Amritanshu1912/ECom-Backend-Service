@@ -54,6 +54,7 @@ describe("Product APIs", () => {
 				name: "New Product",
 				description: "This is a new product",
 				price: 9.99,
+				total_units: 25,
 			};
 
 			const response = await request(app)
@@ -88,6 +89,7 @@ describe("Product APIs", () => {
 				name: "Updated Product",
 				description: "This product has been updated",
 				price: 19.99,
+				total_units: 40,
 			};
 
 			const response = await request(app)
@@ -104,6 +106,7 @@ describe("Product APIs", () => {
 				name: "Updated Product",
 				description: "This product has been updated",
 				price: 19.99,
+				total_units: 40,
 			};
 
 			const response = await request(app)

@@ -20,6 +20,10 @@ const validateCreateProduct = [
 		.notEmpty()
 		.isDecimal({ decimal_digits: "0,2" })
 		.withMessage("Invalid product price"),
+	body("total_units")
+		.notEmpty()
+		.isInt({ min: 0 })
+		.withMessage("Total units must be a non-negative integer"),
 	// Add more validation rules as needed
 ];
 
@@ -35,6 +39,10 @@ const validateUpdateProduct = [
 		.notEmpty()
 		.isDecimal({ decimal_digits: "0,2" })
 		.withMessage("Invalid product price"),
+	body("total_units")
+		.notEmpty()
+		.isInt({ min: 0 })
+		.withMessage("Total units must be a non-negative integer"),
 	// Add more validation rules as needed
 ];
 

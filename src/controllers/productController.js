@@ -30,8 +30,13 @@ const getProductById = async (req, res) => {
 
 // Create a new product
 const createProduct = async (req, res) => {
-	const { name, description, price } = req.body;
-	if (!name || !description || !price) {
+	const { name, description, price, total_units } = req.body;
+	if (
+		!name ||
+		!description ||
+		price === undefined ||
+		total_units === undefined
+	) {
 		return res.status(400).json({ error: "Missing required fields" });
 	}
 	try {
@@ -39,6 +44,7 @@ const createProduct = async (req, res) => {
 			name,
 			description,
 			price,
+			total_units,
 		});
 		res.status(201).json(newProduct);
 	} catch (error) {
@@ -50,10 +56,10 @@ const createProduct = async (req, res) => {
 // Update product details
 const updateProduct = async (req, res) => {
 	const { id } = req.params;
-	const { name, description, price } = req.body;
+	const { name, description, price, total_units } = req.body;
 	try {
 		const [numAffectedRows] = await products.update(
-			{ name, description, price },
+			{ name, description, price, total_units },
 			{ where: { product_id: id } }
 		);
 

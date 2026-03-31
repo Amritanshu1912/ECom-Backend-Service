@@ -38,7 +38,6 @@ const orders = sequelize.define(
 		modelName: "order",
 		tableName: "orders", // Specify the table name
 		timestamps: false,
-		paranoid: true, // Enable soft deletes (deletedAt column)
 	}
 );
 
