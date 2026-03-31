@@ -1,5 +1,6 @@
 const logger = require("../utils/logger.js");
 const { body, validationResult } = require("express-validator");
+const { sendError } = require("../utils/response.js");
 
 // Validation for the registerUser endpoint
 const validateRegisterUser = [
@@ -36,8 +37,7 @@ const handleValidationErrors = async (req, res, next) => {
 			// Log the validation errors
 			logger.error(errors.array());
 
-			// Return a more descriptive status code
-			return res.status(422).json({ errors: errors.array() });
+			return sendError(res, 422, "Validation failed", errors.array());
 		}
 		next();
 	} catch (error) {

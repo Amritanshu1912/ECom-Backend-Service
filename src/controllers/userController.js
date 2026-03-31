@@ -2,6 +2,7 @@ const users = require("../models/users");
 const { Op } = require("sequelize");
 const logger = require("../utils/logger");
 const bcrypt = require("bcrypt");
+const { sendSuccess, sendError } = require("../utils/response");
 
 const sanitizeUser = (user) => {
 	if (!user) {
@@ -18,13 +19,13 @@ const getAllUsers = async (req, res) => {
 	try {
 		const users_ = await users.findAll();
 		if (users_.length === 0) {
-			res.status(404).json({ message: "No users found" });
+			return sendError(res, 404, "No users found");
 		} else {
-			res.status(200).json(users_.map(sanitizeUser));
+			return sendSuccess(res, 200, users_.map(sanitizeUser));
 		}
 	} catch (error) {
 		logger.error(error);
-		res.status(500).json({ error: "Failed to fetch users" });
+		return sendError(res, 500, "Failed to fetch users");
 	}
 };
 
@@ -35,13 +36,13 @@ const getUserById = async (req, res) => {
 		const user = await users.findByPk(userId);
 
 		if (user) {
-			res.status(200).json(sanitizeUser(user));
+			return sendSuccess(res, 200, sanitizeUser(user));
 		} else {
-			res.status(404).json({ error: "User not found" });
+			return sendError(res, 404, "User not found");
 		}
 	} catch (error) {
 		logger.error(error);
-		res.status(500).json({ error: "Failed to fetch user" });
+		return sendError(res, 500, "Failed to fetch user");
 	}
 };
 
@@ -55,9 +56,7 @@ const createUser = async (req, res) => {
 			},
 		});
 		if (existingUser) {
-			return res
-				.status(400)
-				.json({ error: "Username or email already exists" });
+			return sendError(res, 400, "Username or email already exists");
 		}
 
 		const hashedPassword = await bcrypt.hash(password, 10);
@@ -69,10 +68,10 @@ const createUser = async (req, res) => {
 			address,
 			role,
 		});
-		res.status(201).json(sanitizeUser(newUser));
+		return sendSuccess(res, 201, sanitizeUser(newUser));
 	} catch (error) {
 		logger.error(error);
-		res.status(500).json({ error: "Failed to create user" });
+		return sendError(res, 500, "Failed to create user");
 	}
 };
 
@@ -85,9 +84,7 @@ const updateUser = async (req, res) => {
 			where: { [Op.or]: [{ username }, { email }] },
 		});
 		if (existingUser && existingUser.user_id !== Number(userId)) {
-			return res
-				.status(400)
-				.json({ error: "Username or email already taken" });
+			return sendError(res, 400, "Username or email already taken");
 		}
 
 		const hashedPassword = await bcrypt.hash(password, 10);
@@ -104,13 +101,13 @@ const updateUser = async (req, res) => {
 		);
 
 		if (updatedUser[0]) {
-			res.status(200).json(sanitizeUser(updatedUser[1][0]));
+			return sendSuccess(res, 200, sanitizeUser(updatedUser[1][0]));
 		} else {
-			res.status(404).json({ error: "User not found" });
+			return sendError(res, 404, "User not found");
 		}
 	} catch (error) {
 		logger.error(error);
-		res.status(500).json({ error: "Failed to update user" });
+		return sendError(res, 500, "Failed to update user");
 	}
 };
 
@@ -121,13 +118,13 @@ const deleteUser = async (req, res) => {
 		const deletedUser = await users.destroy({ where: { user_id: userId } });
 
 		if (deletedUser) {
-			res.status(204).json({ message: "User deleted successfully" });
+			return sendSuccess(res, 200, null, "User deleted successfully");
 		} else {
-			res.status(404).json({ error: "User not found" });
+			return sendError(res, 404, "User not found");
 		}
 	} catch (error) {
 		logger.error(error);
-		res.status(500).json({ error: "Failed to delete user" });
+		return sendError(res, 500, "Failed to delete user");
 	}
 };
 

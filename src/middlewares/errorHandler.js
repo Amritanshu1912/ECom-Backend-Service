@@ -5,6 +5,7 @@
  meaningful feedback to clients. 
 */
 const logger = require("../utils/logger.js");
+const { sendError } = require("../utils/response.js");
 
 const errorHandler = (err, req, res, next) => {
 	if (res.headersSent) {
@@ -26,15 +27,16 @@ const errorHandler = (err, req, res, next) => {
 		request: requestContext,
 	});
 
-	const errorResponse = {
-		message: err.message || "Internal Server Error",
-		statusCode: statusCode,
-	};
+	const details =
+		process.env.NODE_ENV !== "production" && err.stack
+			? { stack: err.stack }
+			: null;
 
-	if (process.env.NODE_ENV !== "production" && err.stack) {
-		errorResponse.stack = err.stack;
-	}
-
-	return res.status(statusCode).json(errorResponse);
+	return sendError(
+		res,
+		statusCode,
+		err.message || "Internal Server Error",
+		details
+	);
 };
 module.exports = errorHandler;

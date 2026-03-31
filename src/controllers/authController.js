@@ -3,6 +3,7 @@ const bcrypt = require("bcrypt");
 const users = require("../models/users");
 const logger = require("../utils/logger");
 const generateToken = require("../utils/generateToken");
+const { sendSuccess, sendError } = require("../utils/response");
 
 // registerUser: This function should handle the logic for creating a new user in your database.
 const registerUser = async (req, res) => {
@@ -21,15 +22,13 @@ const registerUser = async (req, res) => {
 			where: { username: username_ },
 		});
 		if (existingUser) {
-			return res.status(400).json({ message: "Username already taken" });
+			return sendError(res, 400, "Username already taken");
 		}
 		const existingEmail = await users.findOne({
 			where: { email: email_ },
 		});
 		if (existingEmail) {
-			return res
-				.status(400)
-				.json({ message: "Email already registered" });
+			return sendError(res, 400, "Email already registered");
 		}
 
 		// Hash the password using bcrypt
@@ -46,12 +45,10 @@ const registerUser = async (req, res) => {
 			role,
 		});
 
-		return res
-			.status(201)
-			.json({ message: "User registered successfully" });
+		return sendSuccess(res, 201, null, "User registered successfully");
 	} catch (error) {
 		logger.error(error);
-		return res.status(500).json({ message: "Server error" });
+		return sendError(res, 500, "Server error");
 	}
 };
 
@@ -65,41 +62,31 @@ const loginUser = async (req, res) => {
 			where: { username },
 		});
 		if (user === null) {
-			return res
-				.status(401)
-				.json({ message: "Invalid username or password" });
+			return sendError(res, 401, "Invalid username or password");
 		}
 
 		// Compare the provided password with the stored hashed password
 		const isPasswordValid = await bcrypt.compare(password, user.password);
 
 		if (!isPasswordValid) {
-			return res
-				.status(401)
-				.json({ message: "Invalid username or password" });
+			return sendError(res, 401, "Invalid username or password");
 		}
 
 		const token = generateToken(user);
-		return res.status(200).json({ token });
+		return sendSuccess(res, 200, { token });
 	} catch (error) {
 		logger.error(error);
-		return res.status(500).json({ message: error.message });
+		return sendError(res, 500, error.message);
 	}
 };
 
 // logoutUser: Stateless JWT logout acknowledged by the API.
 const logoutUser = async (req, res) => {
 	try {
-		return res.status(200).json({
-			status: "success",
-			message: "User logged out successfully",
-		});
+		return sendSuccess(res, 200, null, "User logged out successfully");
 	} catch (error) {
 		logger.error(error);
-		return res.status(500).json({
-			status: "error",
-			message: "Failed to logout user",
-		});
+		return sendError(res, 500, "Failed to logout user");
 	}
 };
 

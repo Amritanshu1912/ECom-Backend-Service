@@ -2,6 +2,7 @@ const orders = require("../models/orders.js");
 const products = require("../models/products.js");
 const users = require("../models/users.js");
 const logger = require("../utils/logger.js");
+const { sendSuccess, sendError } = require("../utils/response");
 
 const buildOrderAmount = (price, quantity) =>
 	Number((Number(price) * Number(quantity)).toFixed(2));
@@ -11,13 +12,13 @@ const getAllOrders = async (req, res) => {
 	try {
 		const orderList = await orders.findAll();
 		if (orderList.length === 0) {
-			res.status(404).json({ message: "No orders found" });
+			return sendError(res, 404, "No orders found");
 		} else {
-			res.status(200).json(orderList);
+			return sendSuccess(res, 200, orderList);
 		}
 	} catch (error) {
 		logger.error(error);
-		res.status(500).json({ message: error.message });
+		return sendError(res, 500, error.message);
 	}
 };
 
@@ -27,12 +28,12 @@ const getOrderById = async (req, res) => {
 	try {
 		const order = await orders.findByPk(id);
 		if (!order) {
-			return res.status(404).json({ message: "Order not found" });
+			return sendError(res, 404, "Order not found");
 		}
-		res.json(order);
+		return sendSuccess(res, 200, order);
 	} catch (error) {
 		logger.error(error);
-		res.status(500).json({ message: error.message });
+		return sendError(res, 500, error.message);
 	}
 };
 
@@ -82,12 +83,10 @@ const createOrder = async (req, res) => {
 				{ transaction }
 			);
 		});
-		res.status(201).json(order);
+		return sendSuccess(res, 201, order);
 	} catch (error) {
 		logger.error(error);
-		res
-			.status(error.statusCode || 400)
-			.json({ message: error.message });
+		return sendError(res, error.statusCode || 400, error.message);
 	}
 };
 
@@ -189,12 +188,10 @@ const updateOrder = async (req, res) => {
 			}
 		);
 
-		return res.status(200).json(updatedOrder);
+		return sendSuccess(res, 200, updatedOrder);
 	} catch (error) {
 		logger.error(error);
-		return res
-			.status(error.statusCode || 400)
-			.json({ error: error.message });
+		return sendError(res, error.statusCode || 400, error.message);
 	}
 };
 
@@ -227,12 +224,10 @@ const deleteOrder = async (req, res) => {
 			await order.destroy({ transaction });
 		});
 
-		return res.status(200).json({ message: "Order deleted successfully" });
+		return sendSuccess(res, 200, null, "Order deleted successfully");
 	} catch (error) {
 		logger.error(error);
-		return res
-			.status(error.statusCode || 400)
-			.json({ error: error.message });
+		return sendError(res, error.statusCode || 400, error.message);
 	}
 };
 

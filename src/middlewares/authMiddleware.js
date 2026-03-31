@@ -2,6 +2,7 @@
 require("dotenv").config();
 const jwt = require("jsonwebtoken");
 const logger = require("../utils/logger");
+const { sendError } = require("../utils/response");
 
 /**
  * Middleware to authenticate users based on JWT tokens.
@@ -18,9 +19,7 @@ const authenticate = async (req, res, next) => {
 
 		// If no token is provided, send a 401 Unauthorized response
 		if (!token) {
-			return res
-				.status(401)
-				.json({ message: "Unauthorized: No token provided" });
+			return sendError(res, 401, "Unauthorized: No token provided");
 		}
 
 		const decoded = await new Promise((resolve, reject) => {
@@ -49,9 +48,7 @@ const authenticate = async (req, res, next) => {
 		return next();
 	} catch (error) {
 		// Send a 401 Unauthorized response with an error message
-		return res
-			.status(401)
-			.json({ message: `Unauthorized: ${error.message || error}` });
+		return sendError(res, 401, `Unauthorized: ${error.message || error}`);
 	}
 };
 
@@ -64,23 +61,19 @@ const authorize = (roles) => {
 	return (req, res, next) => {
 		try {
 			if (!req.user || !req.user.role) {
-				return res
-					.status(401)
-					.json({ message: "Unauthorized: User context missing" });
+				return sendError(res, 401, "Unauthorized: User context missing");
 			}
 
 			// Check if the user has the necessary role to access the route
 			if (!roles.includes(req.user.role)) {
-				return res
-					.status(403)
-					.json({ message: "Forbidden: Access denied" });
+				return sendError(res, 403, "Forbidden: Access denied");
 			}
 
 			// If authorized, proceed to the next middleware or route handler
 			return next();
 		} catch (error) {
 			// Send a 500 Internal Server Error response in case of an unexpected error
-			return res.status(500).json({ message: "Internal Server Error" });
+			return sendError(res, 500, "Internal Server Error");
 		}
 	};
 };

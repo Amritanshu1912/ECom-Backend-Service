@@ -1,4 +1,5 @@
 const { body, param, validationResult } = require("express-validator");
+const { sendError } = require("../utils/response.js");
 
 // Validation for getOrderById endpoint
 const validateProductId = [
@@ -50,7 +51,7 @@ const validateUpdateProduct = [
 const handleValidationErrors = (req, res, next) => {
 	const errors = validationResult(req);
 	if (!errors.isEmpty()) {
-		return res.status(400).json({ errors: errors.array() });
+		return sendError(res, 400, "Validation failed", errors.array());
 	}
 	next();
 };

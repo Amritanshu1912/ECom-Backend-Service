@@ -1,14 +1,15 @@
 const products = require("../models/products");
 const logger = require("../utils/logger");
+const { sendSuccess, sendError } = require("../utils/response");
 
 // Get all products
 const getAllProducts = async (req, res) => {
 	try {
 		const productList = await products.findAll();
-		res.status(200).json(productList);
+		return sendSuccess(res, 200, productList);
 	} catch (error) {
 		logger.error(error);
-		res.status(500).json({ error: "Failed to fetch products" });
+		return sendError(res, 500, "Failed to fetch products");
 	}
 };
 
@@ -18,13 +19,13 @@ const getProductById = async (req, res) => {
 	try {
 		const product = await products.findByPk(id);
 		if (product) {
-			res.status(200).json(product);
+			return sendSuccess(res, 200, product);
 		} else {
-			res.status(404).json({ error: "Product not found" });
+			return sendError(res, 404, "Product not found");
 		}
 	} catch (error) {
 		logger.error(error);
-		res.status(500).json({ error: "Failed to fetch product" });
+		return sendError(res, 500, "Failed to fetch product");
 	}
 };
 
@@ -37,7 +38,7 @@ const createProduct = async (req, res) => {
 		price === undefined ||
 		total_units === undefined
 	) {
-		return res.status(400).json({ error: "Missing required fields" });
+		return sendError(res, 400, "Missing required fields");
 	}
 	try {
 		const newProduct = await products.create({
@@ -46,10 +47,10 @@ const createProduct = async (req, res) => {
 			price,
 			total_units,
 		});
-		res.status(201).json(newProduct);
+		return sendSuccess(res, 201, newProduct);
 	} catch (error) {
 		logger.error(error);
-		res.status(500).json({ error: "Failed to create product" });
+		return sendError(res, 500, "Failed to create product");
 	}
 };
 
@@ -64,14 +65,14 @@ const updateProduct = async (req, res) => {
 		);
 
 		if (numAffectedRows === 0) {
-			return res.status(404).json({ error: "Product not found" });
+			return sendError(res, 404, "Product not found");
 		}
 
 		const updatedProduct = await products.findByPk(id);
-		res.status(200).json(updatedProduct);
+		return sendSuccess(res, 200, updatedProduct);
 	} catch (error) {
 		logger.error(error);
-		res.status(500).json({ error: "Failed to update product" });
+		return sendError(res, 500, "Failed to update product");
 	}
 };
 
@@ -84,13 +85,13 @@ const deleteProduct = async (req, res) => {
 		});
 
 		if (numAffectedRows === 0) {
-			return res.status(404).json({ error: "Product not found" });
+			return sendError(res, 404, "Product not found");
 		}
 
-		res.status(200).json({ message: "Product deleted successfully" });
+		return sendSuccess(res, 200, null, "Product deleted successfully");
 	} catch (error) {
 		logger.error(error);
-		res.status(500).json({ error: "Failed to delete product" });
+		return sendError(res, 500, "Failed to delete product");
 	}
 };
 
