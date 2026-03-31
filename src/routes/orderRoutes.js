@@ -1,6 +1,3 @@
-/*Remember to update the response schemas ($ref) to match your API response structure, 
-and also make sure to define the referenced schemas (OrderListResponse, OrderResponse, 
-	OrderRequest, and ErrorResponse) in your Swagger specification.*/
 const express = require("express");
 const router = express.Router();
 const {
@@ -30,7 +27,7 @@ const adminRole = ["admin"];
 
 /**
  * @swagger
- * /orders:
+ * /order/orders:
  *   get:
  *     summary: Get a list of all orders
  *     tags: [Order]
@@ -61,7 +58,7 @@ router.get("/orders", authenticate, authorize(allowedRoles), getAllOrders);
 
 /**
  * @swagger
- * /orders/{id}:
+ * /order/orders/{id}:
  *   get:
  *     summary: Get order details by ID
  *     tags: [Order]
@@ -73,6 +70,8 @@ router.get("/orders", authenticate, authorize(allowedRoles), getAllOrders);
  *           type: integer
  *           minimum: 1
  *         description: ID of the order
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Successful operation
@@ -96,6 +95,7 @@ router.get("/orders", authenticate, authorize(allowedRoles), getAllOrders);
 // Route: Get details of a specific order
 router.get(
 	"/orders/:id",
+	authenticate,
 	validateOrderId,
 	handleValidationErrors,
 	getOrderById
@@ -103,7 +103,7 @@ router.get(
 
 /**
  * @swagger
- * /orders:
+ * /order/orders:
  *   post:
  *     summary: Create a new order
  *     tags: [Order]
@@ -138,6 +138,7 @@ router.get(
 // Route: Create a new order
 router.post(
 	"/orders",
+	authenticate,
 	validateCreateOrder,
 	handleValidationErrors,
 	createOrder
@@ -145,7 +146,7 @@ router.post(
 
 /**
  * @swagger
- * /orders/{id}:
+ * /order/orders/{id}:
  *   put:
  *     summary: Update order details
  *     tags: [Order]
@@ -188,6 +189,8 @@ router.post(
 // Route: Update order details
 router.put(
 	"/orders/:id",
+	authenticate,
+	authorize(allowedRoles),
 	validateUpdateOrder,
 	handleValidationErrors,
 	updateOrder
@@ -195,7 +198,7 @@ router.put(
 
 /**
  * @swagger
- * /orders/{id}:
+ * /order/orders/{id}:
  *   delete:
  *     summary: Delete an order
  *     tags: [Order]

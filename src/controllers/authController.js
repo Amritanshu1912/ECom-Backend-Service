@@ -1,8 +1,9 @@
 require("dotenv").config();
 const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
 const users = require("../models/users");
 const logger = require("../utils/logger");
+const generateToken = require("../utils/generateToken");
+const { sendSuccess, sendError } = require("../utils/response");
 
 // registerUser: This function should handle the logic for creating a new user in your database.
 const registerUser = async (req, res) => {
@@ -12,7 +13,6 @@ const registerUser = async (req, res) => {
 		email: email_,
 		phone_number,
 		address,
-		role,
 	} = req.body;
 
 	try {
@@ -21,15 +21,13 @@ const registerUser = async (req, res) => {
 			where: { username: username_ },
 		});
 		if (existingUser) {
-			return res.status(400).json({ message: "Username already taken" });
+			return sendError(res, 400, "Username already taken");
 		}
 		const existingEmail = await users.findOne({
 			where: { email: email_ },
 		});
 		if (existingEmail) {
-			return res
-				.status(400)
-				.json({ message: "Email already registered" });
+			return sendError(res, 400, "Email already registered");
 		}
 
 		// Hash the password using bcrypt
@@ -43,15 +41,13 @@ const registerUser = async (req, res) => {
 			email: email_,
 			phone_number,
 			address,
-			role,
+			role: "customer",
 		});
 
-		return res
-			.status(201)
-			.json({ message: "User registered successfully" });
+		return sendSuccess(res, 201, null, "User registered successfully");
 	} catch (error) {
 		logger.error(error);
-		return res.status(500).json({ message: "Server error" });
+		return sendError(res, 500, "Server error");
 	}
 };
 
@@ -65,60 +61,31 @@ const loginUser = async (req, res) => {
 			where: { username },
 		});
 		if (user === null) {
-			return res
-				.status(401)
-				.json({ message: "Invalid username or password" });
+			return sendError(res, 401, "Invalid username or password");
 		}
 
 		// Compare the provided password with the stored hashed password
 		const isPasswordValid = await bcrypt.compare(password, user.password);
 
 		if (!isPasswordValid) {
-			return res
-				.status(401)
-				.json({ message: "Invalid username or password" });
+			return sendError(res, 401, "Invalid username or password");
 		}
 
-		// Generate a JWT token
-		const token = jwt.sign(
-			{
-				userId: user.user_id,
-				role: user.role,
-			},
-			process.env.JWT_SECRET,
-			{
-				expiresIn: "1h",
-			}
-		);
-		return res.status(200).json({ token });
+		const token = generateToken(user);
+		return sendSuccess(res, 200, { token });
 	} catch (error) {
 		logger.error(error);
-		return res.status(500).json({ message: error.message });
+		return sendError(res, 500, error.message);
 	}
 };
 
-// logoutUser: This function should handle the logic for invalidating the user's JWT token.
-const logoutUser = async (userId) => {
-	if (!userId) {
-		throw new Error("Invalid User ID");
-	}
-
+// logoutUser: Stateless JWT logout acknowledged by the API.
+const logoutUser = async (req, res) => {
 	try {
-		// Delete the user's access token from your database or revoke it in any way you handle tokens
-
-		// For example, you can have a "UserSession" model and delete the user's session by their id
-		await users.deleteOne({ userId });
-
-		// You can also invalidate the refreshToken so that the user is logged out across multiple devices
-		// await User.updateOne({ _id: userId }, { refreshToken: null });
-
-		return { status: "success", message: "User logged out successfully" };
+		return sendSuccess(res, 200, null, "User logged out successfully");
 	} catch (error) {
-		return {
-			status: "error",
-			message: "Failed to logout user",
-			error: error.message,
-		};
+		logger.error(error);
+		return sendError(res, 500, "Failed to logout user");
 	}
 };
 

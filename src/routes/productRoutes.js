@@ -1,6 +1,3 @@
-/*Remember to update the response schemas ($ref) to match your API response structure, 
-and also make sure to define the referenced schemas (ProductListResponse, ProductResponse, 
-ProductRequest, and ErrorResponse) in your Swagger specification.*/
 const express = require("express");
 const router = express.Router();
 const {
@@ -30,7 +27,7 @@ const adminRole = ["admin"];
 
 /**
  * @swagger
- * /products:
+ * /product/products:
  *   get:
  *     summary: Get a list of all products
  *     tags: [Product]
@@ -53,7 +50,7 @@ router.get("/products", getAllProducts);
 
 /**
  * @swagger
- * /products/{id}:
+ * /product/products/{id}:
  *   get:
  *     summary: Get product details by ID
  *     tags: [Product]
@@ -95,7 +92,7 @@ router.get(
 
 /**
  * @swagger
- * /products:
+ * /product/products:
  *   post:
  *     summary: Create a new product
  *     tags: [Product]
@@ -139,7 +136,7 @@ router.post(
 
 /**
  * @swagger
- * /products/{id}:
+ * /product/products/{id}:
  *   put:
  *     summary: Update product details
  *     tags: [Product]
@@ -191,7 +188,7 @@ router.put(
 
 /**
  * @swagger
- * /products/{id}:
+ * /product/products/{id}:
  *   delete:
  *     summary: Delete a product
  *     tags: [Product]

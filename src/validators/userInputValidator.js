@@ -1,5 +1,6 @@
 const logger = require("../utils/logger.js");
 const { body, validationResult } = require("express-validator");
+const { sendError } = require("../utils/response.js");
 
 // Validation for the registerUser endpoint
 const validateRegisterUser = [
@@ -16,8 +17,9 @@ const validateRegisterUser = [
 		.withMessage("Password must be at least 6 characters"),
 	body("address").trim().notEmpty().withMessage("Address is required"),
 	body("role")
-		.isIn(["admin", "support", "customer"])
-		.withMessage("Invalid role value"),
+		.not()
+		.exists()
+		.withMessage("Role cannot be set during public registration"),
 	// Add more validation rules as needed
 ];
 
@@ -25,9 +27,6 @@ const validateRegisterUser = [
 const validateLoginUser = [
 	body("username").trim().notEmpty().withMessage("Username is required"),
 	body("password").notEmpty().withMessage("Password is required"),
-	body("isFirstTimeLogin")
-		.isBoolean()
-		.withMessage("isFirstTimeLogin is invalid boolean value"),
 	// Add more validation rules as needed
 ];
 
@@ -39,8 +38,7 @@ const handleValidationErrors = async (req, res, next) => {
 			// Log the validation errors
 			logger.error(errors.array());
 
-			// Return a more descriptive status code
-			return res.status(422).json({ errors: errors.array() });
+			return sendError(res, 422, "Validation failed", errors.array());
 		}
 		next();
 	} catch (error) {

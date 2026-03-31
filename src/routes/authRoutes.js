@@ -1,6 +1,3 @@
-/*/*Remember to update the response schemas ($ref) to match your API response structure, 
-and also make sure to define the referenced schemas (UserListResponse, UserResponse, 
-UserRequest, and ErrorResponse) in your Swagger specification.*/
 const express = require("express");
 const router = express.Router();
 const { authenticate } = require("../middlewares/authMiddleware.js");
@@ -33,12 +30,18 @@ const {
  *       content:
  *         application/json:
  *           schema:
- *             $ref: '#/components/schemas/RegisterRequest'
+ *             $ref: '#/components/schemas/PublicRegisterRequest'
  *     responses:
  *       201:
  *         description: User registered successfully
  *       400:
  *         description: Invalid request or username/email already exists
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       422:
+ *         description: Validation error
  *         content:
  *           application/json:
  *             schema:
@@ -77,22 +80,19 @@ router.post(
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *       422:
+ *         description: Validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 // Route: Authenticate a user and generate a JWT token
 router.post(
 	"/login",
 	validateLoginUser,
 	handleValidationErrors,
-	(req, res, next) => {
-		// Check if isFirstTimeLogin is true
-		if (req.body.isFirstTimeLogin) {
-			// Use loginUser middleware
-			loginUser(req, res, next);
-		} else {
-			// Use authenticate middleware
-			authenticate(req, res, next);
-		}
-	}
+	loginUser
 );
 
 /**
@@ -101,6 +101,8 @@ router.post(
  *   post:
  *     summary: Log out the current user
  *     tags: [Authentication]
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: User logged out successfully
@@ -112,6 +114,6 @@ router.post(
  *               $ref: '#/components/schemas/ErrorResponse'
  */
 // Route: Log out the current user
-router.post("/logout", logoutUser);
+router.post("/logout", authenticate, logoutUser);
 
 module.exports = router;

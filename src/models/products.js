@@ -30,7 +30,6 @@ const products = sequelize.define(
 		modelName: "product",
 		tableName: "products", // Specify the table name
 		timestamps: false,
-		paranoid: true, // Enable soft deletes (deletedAt column)
 	}
 );
 

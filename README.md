@@ -1,132 +1,240 @@
 # E-Commerce Management System
 
-This is an order management system built using Node.js, Express, and a database (PostgreSQL). It provides functionality for user authentication, order creation and inventory management.
+Backend API for an e-commerce management system built to showcase practical backend engineering skills with Node.js, Express, Sequelize, and PostgreSQL.
 
-## Features
+This project focuses on more than basic CRUD. It includes JWT authentication, role-based access control, request validation, transactional order handling, inventory-aware business logic, Swagger documentation, logging, and API tests.
 
-- User authentication: Register, login, and logout functionality with password encryption and JWT token-based authentication.
-- Order management: CRUD operations for orders with order number, products, and quantities.
-- Inventory management: Track product inventory levels and update quantities when orders are placed or fulfilled via different authorised roles.
+## What This Project Demonstrates
 
-## Technologies Learned
+- REST API design with Express
+- relational data modeling with Sequelize and PostgreSQL
+- JWT-based authentication and role-based authorization
+- secure password handling with `bcrypt`
+- request validation with `express-validator`
+- transactional order and inventory logic
+- centralized error handling and structured logging
+- API documentation with Swagger/OpenAPI
+- automated endpoint testing with Jest and Supertest
 
-During the development of this project, I have learned and implemented the following features:
+## What I Learned
 
-- Unit and integration tests using Jest and supertest.
-- Dedicated loggers for logging application events and errors using Winston.
-- User authentication and authorization using JWT tokens.
-- Utilization of Node.js libraries like bcrypt, express-validator, helmet, jsonwebtoken, winston, etc.
+This project helped me strengthen my understanding of how real backend systems need more than CRUD endpoints.
+
+- designing API behavior around roles and ownership is just as important as building the endpoints themselves
+- business logic often needs database transactions, especially when one action affects multiple resources like orders and inventory
+- API security details matter a lot, such as preventing public role escalation and not trusting client-provided values blindly
+- writing validators, centralized error handling, and consistent responses makes the API easier to debug and maintain
+- Swagger and tests are valuable, but they need to stay aligned with the real implementation to be trustworthy
+- seed data should reflect real application rules, not just populate tables
+
+## Core Features
+
+### Authentication And Authorization
+
+- public registration for customer accounts
+- login with JWT token generation
+- protected routes using authentication middleware
+- role-based access control for `admin`, `support`, and `customer`
+
+### User Management
+
+- create, read, update, and delete user records
+- restricted management routes for privileged roles
+- password hashing before persistence
+
+### Product Management
+
+- create, read, update, and delete products
+- validation for IDs, pricing, and stock fields
+- admin/support access for write operations
+
+### Order Management
+
+- create, read, update, and delete orders
+- transaction-based stock updates
+- customer ownership protection on order access
+
+### Reliability And Observability
+
+- centralized error responses
+- Winston-based logging
+- Swagger docs for API exploration
 
 ## Tech Stack
 
-The project utilizes the following backend technologies and libraries:
+### Backend
 
 - Node.js
 - Express
+
+### Database And ORM
+
 - PostgreSQL
 - Sequelize
-- bcrypt
-- jsonwebtoken
-- winston
-- jest
-- supertest
 
-## Installation
+### Security
 
-1. Clone the repository:
+- `bcrypt`
+- `jsonwebtoken`
+- `helmet`
 
-```console
+### Validation And Documentation
+
+- `express-validator`
+- `swagger-jsdoc`
+- `swagger-ui-express`
+
+### Testing And Tooling
+
+- Jest
+- Supertest
+- Winston
+
+## Project Structure
+
+```text
+config/          database configuration
+src/app.js       Express app setup
+server.js        server bootstrap
+src/controllers  request handlers and business logic
+src/routes       API routes + Swagger annotations
+src/models       Sequelize models
+src/validators   request validation rules
+src/middlewares  auth and error middleware
+src/tests        API test suite
+src/utils        logger, token, and response helpers
+src/migrations   SQL seed/setup script
+```
+
+## API Access Model
+
+- Public:
+  `POST /auth/register`, `POST /auth/login`, `GET /health`, `GET /product/products`, `GET /product/products/:id`
+- Customer:
+  authenticated access to their own order operations
+- Admin / Support:
+  user management, product write operations, and broader order management
+
+## Main API Areas
+
+### Authentication
+
+- `POST /auth/register`
+- `POST /auth/login`
+- `POST /auth/logout`
+
+### Users
+
+- `GET /user/users`
+- `GET /user/users/:id`
+- `POST /user/users`
+- `PUT /user/users/:id`
+- `DELETE /user/users/:id`
+
+### Products
+
+- `GET /product/products`
+- `GET /product/products/:id`
+- `POST /product/products`
+- `PUT /product/products/:id`
+- `DELETE /product/products/:id`
+
+### Orders
+
+- `GET /order/orders`
+- `GET /order/orders/:id`
+- `POST /order/orders`
+- `PUT /order/orders/:id`
+- `DELETE /order/orders/:id`
+
+Use Swagger as the source of truth for request and response details.
+
+## Local Development Setup
+
+1. Clone the repository.
+
+```bash
 git clone https://github.com/Amritanshu1912/E-Commerce-Management.git
+cd E-Commerce-Management
 ```
 
-2. Install the dependencies:
+2. Install dependencies.
 
-```console
-cd E-Commerce-Management npm install
-
+```bash
+npm install
 ```
 
-3. Set up the database:
+3. Configure environment variables in `.env`.
 
-- Create a new database for the project.
-- You can use the seeder file in the root directory to seed tables with dummy data
-- Update the database configuration in `config/database.js`.
+Required values:
 
-4. Start the server:
+- `APP_PORT`
+- `DB_HOST`
+- `DB_NAME`
+- `DB_USER`
+- `DB_PASSWORD`
+- `JWT_SECRET`
 
-```console
+Optional values:
+
+- `TOKEN_EXPIRATION`
+
+The application validates required environment variables on startup and fails fast if any are missing.
+
+4. Create the PostgreSQL database and run the seed script from src/migrations/seeder.sql.
+
+The seed script:
+
+- resets demo tables
+- creates hashed demo users
+- inserts demo products
+- inserts historical orders with inventory values already adjusted for those orders
+
+5. Start the server.
+
+```bash
 npm start
-
 ```
 
-5. You can make requests at [http://localhost:3000](http://localhost/:3000).
+## Demo Accounts
 
-## API Documentation
+All seeded demo accounts use:
 
-- The API documentation for this project is automatically generated using Swagger/OpenAPI.
-- Access the API documentation at [http://localhost:3000/docs](http://localhost:3000/docs).
+- Password: `password123`
 
-### API Endpoints
+Examples:
 
-Authentication:
+- Admin: `admin1`
+- Support: `support1`
+- Customer: `user1`
 
-POST /auth/register: Create a new user account.
-POST /auth/login: Authenticate a user and generate a JWT token.
-POST /auth/logout: Log out the current user.
+## Available Scripts
 
-User Management:
+- `npm start` starts the API server
+- `npm test` runs the Jest test suite
+- `npm run test:watch` runs tests in watch mode
 
-GET /user/users: Get a list of all users.
-GET /user/users/:id: Get details of a specific user.
-POST /user/users Create a new user.  
-PUT /user/users/:id: Update user details.
-DELETE /user/users/:id: Delete a user.
+## Local URLs
 
-Order Management:
+- API base URL: `http://localhost:3000`
+- Swagger docs: `http://localhost:3000/api-docs`
+- Health check: `http://localhost:3000/health`
 
-GET /order/orders: Get a list of all orders.
-GET /order/orders/:id: Get details of a specific order.
-POST /order/orders: Create a new order.
-PUT /order/orders/:id: Update order details.
-DELETE /order/orders/:id: Delete an order.
+## Testing
 
-Product Management:
+The project includes a Jest + Supertest suite covering authentication, users, products, and orders.
 
-GET /product/products: Get a list of all products.
-GET /product/products/:id: Get details of a specific product.
-POST /product/products: Create a new product.
-PUT /product/products/:id: Update product details.
-DELETE /product/products/:id: Delete a product.
+Current testing approach:
 
-## Contributing
+- endpoint-level request/response verification
+- mocked model interactions for controller-focused API tests
+- authorization and validation checks on key routes
 
-Contributions are welcome! If you'd like to contribute to this project, please follow these steps:
+Run tests with:
 
-1. Fork the repository.
-2. Create a new branch for your feature/fix:
-
-```console
-git checkout -b feature/my-feature
-
+```bash
+npm test
 ```
-
-3. Make your changes and commit them:
-
-```console
-git commit -m "Add my feature"
-
-```
-
-4. Push to your forked repository:
-
-```console
-git push origin feature/my-feature
-
-```
-
-5. Open a pull request on the original repository.
-
-Please ensure that your contributions adhere to the project's coding conventions and include relevant tests.
 
 ## License
 

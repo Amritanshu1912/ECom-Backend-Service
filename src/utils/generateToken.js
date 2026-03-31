@@ -1,20 +1,20 @@
 // This file should contain a utility function to generate the JWT token.
 // You can use the jsonwebtoken library for this purpose.
-require("dotenv").config();
 const logger = require("./logger.js");
 const jwt = require("jsonwebtoken");
+const config = require("../../config");
 
 function generateToken(user) {
 	try {
-		const { id, email, role } = user;
+		const userId = user.user_id || user.id;
+		const { role } = user;
 		const payload = {
-			id,
-			email,
+			userId,
 			role,
 		};
 
-		const expiresIn = process.env.TOKEN_EXPIRATION || "1h";
-		const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn });
+		const expiresIn = config.auth.tokenExpiration;
+		const token = jwt.sign(payload, config.auth.jwtSecret, { expiresIn });
 
 		return token;
 	} catch (error) {

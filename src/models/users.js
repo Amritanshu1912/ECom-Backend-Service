@@ -39,7 +39,6 @@ const users = sequelize.define(
 		modelName: "user",
 		tableName: "users",
 		timestamps: false, // If you don't have timestamp columns in your table
-		paranoid: true,
 	}
 );
 

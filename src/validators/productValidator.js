@@ -1,4 +1,5 @@
 const { body, param, validationResult } = require("express-validator");
+const { sendError } = require("../utils/response.js");
 
 // Validation for getOrderById endpoint
 const validateProductId = [
@@ -20,6 +21,10 @@ const validateCreateProduct = [
 		.notEmpty()
 		.isDecimal({ decimal_digits: "0,2" })
 		.withMessage("Invalid product price"),
+	body("total_units")
+		.notEmpty()
+		.isInt({ min: 0 })
+		.withMessage("Total units must be a non-negative integer"),
 	// Add more validation rules as needed
 ];
 
@@ -35,6 +40,10 @@ const validateUpdateProduct = [
 		.notEmpty()
 		.isDecimal({ decimal_digits: "0,2" })
 		.withMessage("Invalid product price"),
+	body("total_units")
+		.notEmpty()
+		.isInt({ min: 0 })
+		.withMessage("Total units must be a non-negative integer"),
 	// Add more validation rules as needed
 ];
 
@@ -42,7 +51,7 @@ const validateUpdateProduct = [
 const handleValidationErrors = (req, res, next) => {
 	const errors = validationResult(req);
 	if (!errors.isEmpty()) {
-		return res.status(400).json({ errors: errors.array() });
+		return sendError(res, 400, "Validation failed", errors.array());
 	}
 	next();
 };
