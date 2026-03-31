@@ -226,14 +226,14 @@ const options = {
 				},
 				OrderRequest: {
 					type: "object",
-					required: [
-						"customer_id",
-						"product_id",
-						"quantity",
-						"order_date",
-					],
+					required: ["product_id", "quantity", "order_date"],
 					properties: {
-						customer_id: { type: "integer", example: 1 },
+						customer_id: {
+							type: "integer",
+							example: 1,
+							description:
+								"Required for admin/support order management. Ignored for customer tokens.",
+						},
 						product_id: { type: "integer", example: 1 },
 						quantity: { type: "integer", example: 2 },
 						order_date: {

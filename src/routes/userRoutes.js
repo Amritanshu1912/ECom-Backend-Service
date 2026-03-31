@@ -27,7 +27,7 @@ const adminRole = ["admin"];
 
 /**
  * @swagger
- * /users:
+ * /user/users:
  *   get:
  *     summary: Get a list of all users
  *     tags: [User]
@@ -58,7 +58,7 @@ router.get("/users", authenticate, authorize(allowedRoles), getAllUsers);
 
 /**
  * @swagger
- * /users/{id}:
+ * /user/users/{id}:
  *   get:
  *     summary: Get user details by ID
  *     tags: [User]
@@ -104,7 +104,7 @@ router.get(
 
 /**
  * @swagger
- * /users:
+ * /user/users:
  *   post:
  *     summary: Create a new user
  *     tags: [User]
@@ -148,7 +148,7 @@ router.post(
 
 /**
  * @swagger
- * /users/{id}:
+ * /user/users/{id}:
  *   put:
  *     summary: Update user details
  *     tags: [User]
@@ -200,7 +200,7 @@ router.put(
 
 /**
  * @swagger
- * /users/{id}:
+ * /user/users/{id}:
  *   delete:
  *     summary: Delete a user
  *     tags: [User]

@@ -27,7 +27,7 @@ const adminRole = ["admin"];
 
 /**
  * @swagger
- * /orders:
+ * /order/orders:
  *   get:
  *     summary: Get a list of all orders
  *     tags: [Order]
@@ -58,7 +58,7 @@ router.get("/orders", authenticate, authorize(allowedRoles), getAllOrders);
 
 /**
  * @swagger
- * /orders/{id}:
+ * /order/orders/{id}:
  *   get:
  *     summary: Get order details by ID
  *     tags: [Order]
@@ -70,6 +70,8 @@ router.get("/orders", authenticate, authorize(allowedRoles), getAllOrders);
  *           type: integer
  *           minimum: 1
  *         description: ID of the order
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Successful operation
@@ -101,10 +103,12 @@ router.get(
 
 /**
  * @swagger
- * /orders:
+ * /order/orders:
  *   post:
  *     summary: Create a new order
  *     tags: [Order]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -142,10 +146,12 @@ router.post(
 
 /**
  * @swagger
- * /orders/{id}:
+ * /order/orders/{id}:
  *   put:
  *     summary: Update order details
  *     tags: [Order]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -192,7 +198,7 @@ router.put(
 
 /**
  * @swagger
- * /orders/{id}:
+ * /order/orders/{id}:
  *   delete:
  *     summary: Delete an order
  *     tags: [Order]
