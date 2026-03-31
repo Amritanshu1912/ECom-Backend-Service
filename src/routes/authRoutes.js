@@ -1,6 +1,3 @@
-/*/*Remember to update the response schemas ($ref) to match your API response structure, 
-and also make sure to define the referenced schemas (UserListResponse, UserResponse, 
-UserRequest, and ErrorResponse) in your Swagger specification.*/
 const express = require("express");
 const router = express.Router();
 const { authenticate } = require("../middlewares/authMiddleware.js");
@@ -43,6 +40,12 @@ const {
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *       422:
+ *         description: Validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 // Route: Create a new user account
 router.post(
@@ -77,6 +80,12 @@ router.post(
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
+ *       422:
+ *         description: Validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 // Route: Authenticate a user and generate a JWT token
 router.post(
@@ -92,6 +101,8 @@ router.post(
  *   post:
  *     summary: Log out the current user
  *     tags: [Authentication]
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: User logged out successfully

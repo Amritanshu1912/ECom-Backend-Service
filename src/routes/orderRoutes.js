@@ -1,6 +1,3 @@
-/*Remember to update the response schemas ($ref) to match your API response structure, 
-and also make sure to define the referenced schemas (OrderListResponse, OrderResponse, 
-	OrderRequest, and ErrorResponse) in your Swagger specification.*/
 const express = require("express");
 const router = express.Router();
 const {
@@ -107,8 +104,6 @@ router.get(
  *   post:
  *     summary: Create a new order
  *     tags: [Order]
- *     security:
- *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -149,8 +144,6 @@ router.post(
  *   put:
  *     summary: Update order details
  *     tags: [Order]
- *     security:
- *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id

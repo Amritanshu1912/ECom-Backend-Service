@@ -1,6 +1,3 @@
-/*Remember to update the response schemas ($ref) to match your API response structure, 
-and also make sure to define the referenced schemas (ProductListResponse, ProductResponse, 
-ProductRequest, and ErrorResponse) in your Swagger specification.*/
 const express = require("express");
 const router = express.Router();
 const {
